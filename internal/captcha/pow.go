@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/buldozerchik/taran-server/internal/provider/vk/internal/browserprofile"
+	"github.com/buldozerchik/taran-server/internal/captcha/browserprofile"
 )
 
 const powResultGlobal = "captchaPowResult"

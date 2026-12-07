@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/buldozerchik/taran-server/internal/provider/vk/internal/browserprofile"
+	"github.com/buldozerchik/taran-server/internal/captcha/browserprofile"
 )
 
 // Живая страница captcha, снятая целиком: PoW-скрипт обфусцирован, поэтому

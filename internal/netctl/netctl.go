@@ -28,12 +28,12 @@ func Apply(network, address string, c syscall.RawConn) error {
 	return nil
 }
 
-// NoMPTCP отключает MPTCP явно, в том числе в сборках gomobile,
-// где настройка godebug из go.mod может не применяться.
+// NoMPTCP возвращает копию ListenConfig с выключенным MPTCP (защита от CVE-2026-98432).
 func NoMPTCP(cfg *net.ListenConfig) *net.ListenConfig {
-	if cfg == nil {
-		cfg = &net.ListenConfig{}
+	var out net.ListenConfig
+	if cfg != nil {
+		out = *cfg
 	}
-	cfg.SetMultipathTCP(false)
-	return cfg
+	out.SetMultipathTCP(false)
+	return &out
 }

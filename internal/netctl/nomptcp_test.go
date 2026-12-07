@@ -12,8 +12,12 @@ func TestNoMPTCPForcesMPTCPOff(t *testing.T) {
 	if !cfg.MultipathTCP() {
 		t.Skip("MPTCP cannot be enabled explicitly on this platform")
 	}
-	if NoMPTCP(cfg).MultipathTCP() {
+	got := NoMPTCP(cfg)
+	if got.MultipathTCP() {
 		t.Fatal("NoMPTCP left MPTCP enabled")
+	}
+	if !cfg.MultipathTCP() {
+		t.Fatal("NoMPTCP mutated caller's ListenConfig")
 	}
 }
 
@@ -27,13 +31,17 @@ func TestNoMPTCPAcceptsNil(t *testing.T) {
 func TestNoMPTCPPreservesConfig(t *testing.T) {
 	called := false
 	cfg := &net.ListenConfig{KeepAlive: -1}
+	cfg.SetMultipathTCP(true)
 	cfg.Control = func(_, _ string, _ syscall.RawConn) error {
 		called = true
 		return nil
 	}
 	got := NoMPTCP(cfg)
-	if got != cfg || got.KeepAlive != -1 || got.Control == nil {
+	if got == cfg || got.KeepAlive != -1 || got.Control == nil {
 		t.Fatal("NoMPTCP replaced the listener configuration")
+	}
+	if got.MultipathTCP() || !cfg.MultipathTCP() {
+		t.Fatal("NoMPTCP must disable MPTCP on a copy without changing its input")
 	}
 	if err := got.Control("tcp", "127.0.0.1:0", nil); err != nil || !called {
 		t.Fatal("NoMPTCP did not preserve the socket control hook")

@@ -18,8 +18,8 @@ import (
 	fhttp "github.com/bogdanfinn/fhttp"
 	tlsclient "github.com/bogdanfinn/tls-client"
 
+	"github.com/buldozerchik/taran-server/internal/captcha/browserprofile"
 	"github.com/buldozerchik/taran-server/internal/logx"
-	"github.com/buldozerchik/taran-server/internal/provider/vk/internal/browserprofile"
 	"github.com/buldozerchik/taran-server/internal/randx"
 )
 
