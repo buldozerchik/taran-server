@@ -9,6 +9,7 @@ import (
 	"github.com/buldozerchik/taran-server/internal/config"
 	"github.com/buldozerchik/taran-server/internal/logx"
 	"github.com/buldozerchik/taran-server/internal/provider"
+	"github.com/buldozerchik/taran-server/internal/provider/custom"
 	"github.com/buldozerchik/taran-server/internal/provider/multi"
 	"github.com/buldozerchik/taran-server/internal/provider/vk"
 	"github.com/buldozerchik/taran-server/internal/provider/workspace"
@@ -26,7 +27,7 @@ func (s *Session) link(dialer net.Dialer, peer *net.UDPAddr) (udprelay.AuthHandl
 		}, nil, nil
 	}
 
-	prov, acc, err := buildProvider(s.cfg, dialer, s.deps.VKAccount, log, s.total)
+	prov, acc, err := buildProvider(s.cfg, dialer, s.deps.VKAccount, log, s.total, s.deps.CustomTURN)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -67,8 +68,15 @@ func buildProvider(
 	account *vk.Account,
 	logger logx.Logger,
 	total int,
+	customStore *custom.Store,
 ) (provider.Provider, *vk.Account, error) {
 	switch cfg.Provider.Name {
+	case config.ProviderCustom:
+		if len(cfg.VK.Links) != 1 {
+			return nil, nil, fmt.Errorf("custom: browser credentials unavailable")
+		}
+		p, err := custom.New(customStore, cfg.VK.Links[0], cfg.TURN.TransportUDP)
+		return p, nil, err
 	case config.ProviderWorkspace:
 		if len(cfg.VK.Links) == 0 {
 			return nil, nil, fmt.Errorf("workspace: no guest links configured")

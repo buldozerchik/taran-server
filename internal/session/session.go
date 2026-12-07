@@ -14,6 +14,7 @@ import (
 	"github.com/buldozerchik/taran-server/internal/client/dnsdial"
 	"github.com/buldozerchik/taran-server/internal/config"
 	"github.com/buldozerchik/taran-server/internal/logx"
+	"github.com/buldozerchik/taran-server/internal/provider/custom"
 	"github.com/buldozerchik/taran-server/internal/provider/vk"
 	"github.com/buldozerchik/taran-server/internal/proxy/tcprelay"
 	"github.com/buldozerchik/taran-server/internal/proxy/udprelay"
@@ -91,6 +92,7 @@ func (o Options) withDefaults() Options {
 }
 
 type Deps struct {
+	CustomTURN       *custom.Store
 	WorkspaceCaptcha func(net.Dialer) captchasolver.Solver
 	Logger           logx.Logger
 	Observer         Observer

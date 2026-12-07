@@ -71,6 +71,7 @@ const (
 	ProviderVK        = "vk"
 	ProviderWorkspace = "workspace"
 	ProviderDirect    = "direct"
+	ProviderCustom    = "custom"
 )
 
 type DNSOpts struct {

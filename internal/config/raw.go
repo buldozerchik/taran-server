@@ -132,7 +132,7 @@ func assemble(r raw) (*Client, error) {
 		tunnelMTU = tunnel.DefaultMTU
 	}
 
-	links := normalizeVKLinks(r.Links, r.Link)
+	links := r.providerLinks()
 	providerName := r.Provider
 	if providerName == ProviderVK && slices.ContainsFunc(links, workspace.IsInvite) {
 		providerName = ProviderWorkspace
@@ -196,6 +196,17 @@ func assemble(r raw) (*Client, error) {
 }
 
 // normalizeVKLinks извлекает join-код звонка из URL или строки кода.
+func (r raw) providerLinks() []string {
+	if r.Provider != ProviderCustom {
+		return normalizeVKLinks(r.Links, r.Link)
+	}
+	link := strings.TrimSpace(r.Links)
+	if link == "" {
+		link = strings.TrimSpace(r.Link)
+	}
+	return []string{link}
+}
+
 func normalizeVKLinks(links, link string) []string {
 	items := strings.Split(links, ",")
 	if len(items) == 1 && items[0] == "" {

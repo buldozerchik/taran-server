@@ -469,9 +469,10 @@ func startLocked(configJSON string, tunFD int, withTunnel bool) error {
 	vkAccount, initGen := buildMobileVKAccount(cfg, logger)
 
 	deps := session.Deps{
-		Logger:    logger,
-		Observer:  observer{},
-		VKAccount: vkAccount,
+		CustomTURN: &customTURN,
+		Logger:     logger,
+		Observer:   observer{},
+		VKAccount:  vkAccount,
 		WorkspaceCaptcha: func(dialer net.Dialer) captchasolver.Solver {
 			return captchasolver.New(dialer, string(cfg.VK.Platform), cfg.ClientID, logger,
 				func(url string) { emitCaptcha(url, false) },

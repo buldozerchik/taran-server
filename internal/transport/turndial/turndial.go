@@ -3,9 +3,11 @@ package turndial
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net"
+	"strings"
 	"sync"
 	"time"
 
@@ -27,6 +29,8 @@ func QuotaBackoff() time.Duration {
 
 // Config задаёт параметры подключения к TURN-серверу.
 type Config struct {
+	TLS          bool
+	ServerName   string
 	HostOverride string
 	PortOverride string
 	TransportUDP bool
@@ -59,6 +63,14 @@ func (s *Stream) Close() error {
 
 // Open выполняет подключение к TURN-серверу и создаёт релей-соединение.
 func Open(ctx context.Context, cfg Config, peer *net.UDPAddr, user, pass, rawAddr string) (*Stream, error) {
+	if strings.HasPrefix(rawAddr, "turns:") {
+		if cfg.TransportUDP {
+			return nil, errors.New("TURN TLS requires TCP transport")
+		}
+		rawAddr = strings.TrimPrefix(rawAddr, "turns:")
+		cfg.TLS = true
+		cfg.ServerName, _, _ = net.SplitHostPort(rawAddr)
+	}
 	serverAddr, err := resolveServer(cfg, rawAddr)
 	if err != nil {
 		return nil, err
@@ -184,9 +196,19 @@ func dialTransport(ctx context.Context, cfg Config, addr *net.UDPAddr) (net.Pack
 	}
 	dctx, cancel := context.WithTimeout(ctx, dialTimeout)
 	defer cancel()
-	c, err := d.DialContext(dctx, "tcp", addr.String())
+	var c net.Conn
+	var err error
+	if cfg.TLS {
+		td := tls.Dialer{NetDialer: &d, Config: &tls.Config{ServerName: cfg.ServerName, MinVersion: tls.VersionTLS12}}
+		c, err = td.DialContext(dctx, "tcp", addr.String())
+	} else {
+		c, err = d.DialContext(dctx, "tcp", addr.String())
+	}
 	if err != nil {
 		return nil, nil, fmt.Errorf("dial TURN (tcp): %w", err)
+	}
+	if cfg.TLS {
+		return turn.NewSTUNConn(c), c.Close, nil
 	}
 	// Разрезание внутри STUN magic cookie (байты 4-7) ломает DPI сигнатуры без TCP-реассемблинга.
 	wrapped := &netconn.SplitFirstWriteConn{Conn: c, SplitAt: 5 + randx.Intn(3), Delay: 20 * time.Millisecond}

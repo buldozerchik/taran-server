@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"github.com/buldozerchik/taran-server/internal/provider/custom"
 	"strings"
 
 	"github.com/buldozerchik/taran-server/internal/provider/workspace"
@@ -64,6 +65,11 @@ func validateProvider(c *Client) error {
 	switch c.Provider.Name {
 	case ProviderDirect:
 		return nil
+	case ProviderCustom:
+		if len(c.VK.Links) != 1 || !custom.ValidSource(c.VK.Links[0]) {
+			return errors.New("custom: provide one HTTPS conference URL")
+		}
+		return nil
 	case ProviderWorkspace:
 		if len(c.VK.Links) == 0 {
 			return errors.New("workspace: need at least one guest link (-links / -link)")
@@ -76,7 +82,7 @@ func validateProvider(c *Client) error {
 		return nil
 	case ProviderVK:
 	default:
-		return fmt.Errorf("invalid -provider value %q: must be %s | %s | %s", c.Provider.Name, ProviderVK, ProviderWorkspace, ProviderDirect)
+		return fmt.Errorf("invalid -provider value %q: must be %s | %s | %s | %s", c.Provider.Name, ProviderVK, ProviderWorkspace, ProviderCustom, ProviderDirect)
 	}
 	if len(c.VK.Links) == 0 {
 		return errors.New("vk: need at least one link (-links / -link)")
