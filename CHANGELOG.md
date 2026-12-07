@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.0.0](https://github.com/buldozerchik/taran-server/compare/v4.2.1...v5.0.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* add VK session auth and WorkSpace relay
+
+### Features
+
+* add experimental browser-supplied TURN provider ([3f7a9e0](https://github.com/buldozerchik/taran-server/commit/3f7a9e0770e6d6b01451df7e1abf911080867e66))
+* add VK session auth and WorkSpace relay ([94b25c6](https://github.com/buldozerchik/taran-server/commit/94b25c657b1a90b0c144244367adb60d1c5176ea))
+
 ## [4.2.1](https://github.com/buldozerchik/taran-server/compare/v4.2.0...v4.2.1) (2026-11-25)
 
 
